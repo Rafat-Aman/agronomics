@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // Vercel serverless function: the app's single AI endpoint.
 // Screens send Anthropic-style requests ({ messages, max_tokens, system }); this function
 // translates them to Google's Gemini API and returns an Anthropic-style answer
@@ -48,7 +49,7 @@ async function verifyUser(req: any): Promise<string | null> {
 function toParts(content: unknown): any[] {
   if (typeof content === 'string') return [{ text: content }];
   if (!Array.isArray(content)) return [];
-  return content.flatMap((block: any) => {
+  return content.flatMap((block: any): any[] => {
     if (block?.type === 'text' && typeof block.text === 'string') return [{ text: block.text }];
     if (block?.type === 'image' && block.source?.type === 'base64') {
       return [{ inlineData: { mimeType: block.source.media_type, data: block.source.data } }];
