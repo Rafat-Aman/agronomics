@@ -2,6 +2,9 @@
 
 Digital Agronomics is a farming assistant for Bangladeshi farmers, in English and Bangla. It gives crop advice based on a field's soil and the local weather. It can also spot plant diseases from a photo, map fields, and plan irrigation. It runs as a web app and as an Android app.
 
+**Live site:** https://agronomics-red.vercel.app  
+**Android app:** [download the latest APK](https://github.com/Rafat-Aman/agronomics/releases/latest/download/agronomics.apk)
+
 ## Features
 
 - **Crop recommendation:** ranks crops for a field using its soil type, soil fertility, location and current weather. Each suggestion shows how well the crop suits the field, its season, expected yield, estimated profit and market demand. Past recommendations are saved.
@@ -42,8 +45,12 @@ The browser never sees the AI API key. Screens call `src/lib/ai.ts`, which sends
    npx vercel dev
    ```
    `npm run dev` also works, but only for the screens that don't use AI.
-4. To build the Android app, set `VITE_API_BASE_URL` to your deployed site, then run:
+4. To build the Android app yourself, set `VITE_API_BASE_URL` to your deployed site, then run:
    ```
    npm run cap:sync
    ```
    Then open the `android/` folder in Android Studio.
+
+## Android releases
+
+GitHub Actions builds the APK (`.github/workflows/android-apk.yml`) and attaches it to a GitHub release. Run the workflow from the Actions tab, or push a tag such as `v1.0.1`. It needs one repository secret, `ANDROID_ENV`, holding the app's `.env` values (Firebase config, weather key, `ANDROID_FIREBASE_API_KEY`).
