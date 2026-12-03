@@ -18,16 +18,16 @@ This was a team project. I built the AI layer: I integrated the language model i
 
 ## Tech stack
 
-TypeScript, React 19, Vite, Tailwind CSS, Firebase (Auth, Firestore, Storage), Anthropic Claude API, Capacitor (Android).
+TypeScript, React 19, Vite, Tailwind CSS, Firebase (Auth, Firestore, Storage), Google Gemini API (gemini-2.5-flash, free tier), Capacitor (Android).
 
 ## How the AI calls work
 
-The browser never sees the Anthropic API key. Screens call `src/lib/claude.ts`, which sends the request to a serverless function, `api/claude.ts`. That function checks the user's Firebase sign-in token, allows only approved models with a capped `max_tokens`, and then calls the Anthropic API with the server-side `ANTHROPIC_API_KEY`.
+The browser never sees the AI API key. Screens call `src/lib/ai.ts`, which sends the request to a serverless function, `api/ai.ts`. That function checks the user's Firebase sign-in token, caps the response length, and calls Google's Gemini API with the server-side `GEMINI_API_KEY`. The model can be changed with the `GEMINI_MODEL` variable (default `gemini-2.5-flash`) without touching the app.
 
 ## Deploying to Vercel
 
 1. Import the repository in Vercel. It detects Vite automatically.
-2. Add these environment variables: `ANTHROPIC_API_KEY`, all the `VITE_FIREBASE_*` values, and `VITE_WEATHER_API_KEY`.
+2. Add these environment variables: `GEMINI_API_KEY` (from Google AI Studio), all the `VITE_FIREBASE_*` values, and `VITE_WEATHER_API_KEY`.
 3. Deploy, then add the Vercel domain under Firebase → Authentication → Settings → Authorized domains.
 
 ## Running locally
@@ -36,7 +36,7 @@ The browser never sees the Anthropic API key. Screens call `src/lib/claude.ts`, 
    ```
    npm install
    ```
-2. Copy `.env.example` to `.env` and fill in your Anthropic, Firebase and weather API keys.
+2. Copy `.env.example` to `.env` and fill in your Gemini, Firebase and weather API keys.
 3. Start the app together with the API function, then open the URL it prints:
    ```
    npx vercel dev
