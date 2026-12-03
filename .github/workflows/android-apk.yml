@@ -1,0 +1,75 @@
+# Builds the Android app (Capacitor) and publishes the APK as a GitHub release.
+# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.1.
+#
+# Needs one repository secret, ANDROID_ENV: the contents of a .env file with the
+# VITE_FIREBASE_* values, VITE_WEATHER_API_KEY and ANDROID_FIREBASE_API_KEY.
+# Do not put server-only keys (GEMINI_API_KEY) in it; the app calls the deployed site for AI.
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The app has no server of its own, so AI requests go to the deployed website.
+      VITE_API_BASE_URL: https://agronomics-red.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Write .env from secret
+        env:
+          ANDROID_ENV: ${{ secrets.ANDROID_ENV }}
+        run: |
+          if [ -z "$ANDROID_ENV" ]; then echo "::error::Add the ANDROID_ENV repository secret first."; exit 1; fi
+          printf '%s\n' "$ANDROID_ENV" > .env
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy web app into the Android project
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk agronomics.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: Digital Agronomics ${{ github.ref_type == 'tag' && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          make_latest: true
+          files: agronomics.apk
+          body: |
+            Android app for Digital Agronomics.
+
+            **Install:** download `agronomics.apk` on your Android phone (Android 6.0 or newer), open it, and allow installing from your browser if Android asks.
+            Sign in with the same email and password you use on https://agronomics-red.vercel.app.
+
+            This is a debug-signed build. If an older version won't update, uninstall it first.
