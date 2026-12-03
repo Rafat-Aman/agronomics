@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import { Loader2, AlertCircle, Clock, CheckCircle2, Leaf, Package, AlertTriangle, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../AuthContext';
@@ -76,7 +76,7 @@ export default function CropRoadmap() {
         return;
       }
 
-      const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+      const apiKey = CLAUDE_PROXY;
       if (!apiKey) {
         setError('API Key is missing.');
         setLoading(false);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import {
   BookOpen, Sprout, Bug, Microscope, ArrowRight, Clock,
   Droplets, Sun, Wind, FlaskConical, Leaf, Loader2,
@@ -48,7 +48,7 @@ function FarmingQA() {
   const askAI = async (q?: string) => {
     const query = q || question.trim();
     if (!query) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setError('API key missing.'); return; }
     setLoading(true); setError(null); setAnswer(null);
     if (q) setQuestion(q);

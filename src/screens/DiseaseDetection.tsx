@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, ChangeEvent } from 'react';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import {
   Camera,
   Leaf,
@@ -124,7 +124,7 @@ export default function DiseaseDetection() {
 
   const analyzeImage = async () => {
     if (!image) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setError('Anthropic API key is missing from .env'); return; }
 
     setLoading(true);
@@ -237,7 +237,7 @@ If the image is NOT a plant/leaf, return {"error": "Please upload a clear photo 
 
   const regenerateTreatmentPlan = async () => {
     if (!correctedDisease.trim() || !prediction) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) return;
     setCorrecting(true);
     setError(null);

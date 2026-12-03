@@ -8,7 +8,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import Layout from '../components/Layout';
 import { useApp } from '../AppContext';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import { cn } from '../lib/utils';
 
 // Season badge colors
@@ -51,7 +51,7 @@ export default function GuideDetail() {
 
   // ── Refresh: generate a fresh guide on the SAME topic ──────────────────────
   const handleRefresh = async () => {
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) return;
     setRefreshing(true);
     setQaAnswer(null);
@@ -99,7 +99,7 @@ Return ONLY valid JSON:
   const handleAsk = async (q?: string) => {
     const query = q ?? qaQuestion.trim();
     if (!query) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setQaError('API key missing'); return; }
     setQaLoading(true);
     setQaError(null);

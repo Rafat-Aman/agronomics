@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Layout from '../components/Layout';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mic, MicOff, Volume2, VolumeX, Trash2, Sprout, Languages, Info, Menu, X, MessageSquare, PlusCircle } from 'lucide-react';
 import { useAuth } from '../AuthContext';
@@ -236,7 +236,7 @@ export default function VoiceAssistant() {
       window.speechSynthesis.speak(primer);
     }
 
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) {
       console.error("[VoiceAssistant] Anthropic API key is missing from .env");
       setMessages((prev) => [...prev, {

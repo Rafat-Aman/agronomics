@@ -16,7 +16,7 @@ import {
   type LatLng, type MapBounds,
 } from '../lib/fieldUtils';
 import { saveFieldWithPolygon, updateField, deleteField, getUserFields } from '../lib/db';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import type { Field } from '../types';
 
 type Mode = 'list' | 'add-choose' | 'polygon-walk' | 'polygon-review' | 'simple' | 'detail';
@@ -100,7 +100,7 @@ function FieldDetailPanel({
 
   const fetchRoadmap = async () => {
     if (!selected.active_crop) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setRoadmapError('API key missing'); return; }
     setRoadmapLoading(true);
     setRoadmapError(null);

@@ -35,7 +35,7 @@ import {
   limit 
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -303,7 +303,7 @@ function DailyGuide() {
 
   const fetchTip = async (idx: number) => {
     setLoading(true);
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     const topic = FARMING_TOPICS[idx];
 
     if (!apiKey) {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../AppContext';
 import { useAuth } from '../AuthContext';
 import Layout from '../components/Layout';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import { TrendingUp, ShieldCheck, CloudLightning, Leaf, Loader2, AlertCircle, MapPin, Thermometer, Droplets, History, Plus, ChevronDown, Trash2 } from 'lucide-react';
 
 import { cn } from '../lib/utils';
@@ -157,7 +157,7 @@ export default function CropRecommendation() {
   const getRecommendation = async () => {
     if (!uid) { setError('Please log in first.'); return; }
     if (!n || !p || !k) { setError('Please enter NPK values.'); return; }
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setError('Anthropic API key missing.'); return; }
 
     setLoading(true); setError(null); setPrediction(null);

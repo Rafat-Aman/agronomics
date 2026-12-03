@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import Layout from '../components/Layout';
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
 import {
   Sprout, Trash2, Loader2, CalendarDays, MapPin, Sparkles,
   ChevronDown, CheckCircle2, XCircle, Bot, Pencil, Save,
@@ -155,7 +155,7 @@ export default function CropDetail() {
 
   const handleGetAdvice = async () => {
     if (!crop || !cropId) return;
-    const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+    const apiKey = CLAUDE_PROXY;
     if (!apiKey) { setAiError('Anthropic API key নেই।'); return; }
     setAiLoading(true); setAiError(null);
     const now = new Date();
