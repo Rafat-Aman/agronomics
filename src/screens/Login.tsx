@@ -5,6 +5,7 @@ import { User, Lock, ArrowRight, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
 import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
+import AndroidAppLink from '../components/AndroidAppLink';
 
 export default function Login() {
   const { t } = useApp();
@@ -184,6 +185,8 @@ export default function Login() {
               </button>
             </p>
           </div>
+
+          <AndroidAppLink className="mt-6" />
         </motion.div>
       </div>
     </div>

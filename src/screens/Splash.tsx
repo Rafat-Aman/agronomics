@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Leaf, ShieldCheck, Cpu } from 'lucide-react';
 import { motion } from 'motion/react';
 import Layout from '../components/Layout';
+import AndroidAppLink from '../components/AndroidAppLink';
 
 export default function Splash() {
   const { t } = useApp();
@@ -92,6 +93,10 @@ export default function Splash() {
               {t('getStarted')}
               <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </motion.button>
+
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="w-full mt-3">
+              <AndroidAppLink />
+            </motion.div>
           </div>
 
           <motion.footer 
