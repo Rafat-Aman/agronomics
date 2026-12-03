@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, ChangeEvent } from 'react';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import {
   Camera,
   Leaf,
@@ -124,14 +124,14 @@ export default function DiseaseDetection() {
 
   const analyzeImage = async () => {
     if (!image) return;
-    const apiKey = CLAUDE_PROXY;
-    if (!apiKey) { setError('Anthropic API key is missing from .env'); return; }
+    const apiKey = AI_PROXY;
+    if (!apiKey) { setError('AI service is not configured.'); return; }
 
     setLoading(true);
     setError(null);
 
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const blob = await fetch(image).then(r => r.blob());
       const base64Data = await new Promise<string>((resolve) => {
         const reader = new FileReader();
@@ -184,7 +184,6 @@ Return ONLY valid JSON in this exact structure:
 If the image is NOT a plant/leaf, return {"error": "Please upload a clear photo of a plant leaf."}`;
 
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 2048,
         messages: [{
           role: 'user',
@@ -237,7 +236,7 @@ If the image is NOT a plant/leaf, return {"error": "Please upload a clear photo 
 
   const regenerateTreatmentPlan = async () => {
     if (!correctedDisease.trim() || !prediction) return;
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) return;
     setCorrecting(true);
     setError(null);
@@ -267,9 +266,8 @@ Return ONLY valid JSON:
   ]
 }`;
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 2048,
         messages: [{ role: 'user', content: correctionPrompt }],
       });

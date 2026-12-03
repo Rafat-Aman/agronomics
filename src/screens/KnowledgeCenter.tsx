@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import {
   BookOpen, Sprout, Bug, Microscope, ArrowRight, Clock,
   Droplets, Sun, Wind, FlaskConical, Leaf, Loader2,
@@ -48,12 +48,12 @@ function FarmingQA() {
   const askAI = async (q?: string) => {
     const query = q || question.trim();
     if (!query) return;
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) { setError('API key missing.'); return; }
     setLoading(true); setError(null); setAnswer(null);
     if (q) setQuestion(q);
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const prompt = `You are a senior Bangladeshi agronomist with 20 years of field experience.
 Answer this farming question in the same language as the question (Bengali or English).
 Be practical, specific, and mention exact product names, quantities, and timings where relevant.
@@ -63,7 +63,6 @@ Question: ${query}
 
 Answer:`;
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 512,
         messages: [{ role: 'user', content: prompt }],
       });

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Layout from '../components/Layout';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mic, MicOff, Volume2, VolumeX, Trash2, Sprout, Languages, Info, Menu, X, MessageSquare, PlusCircle } from 'lucide-react';
 import { useAuth } from '../AuthContext';
@@ -236,9 +236,9 @@ export default function VoiceAssistant() {
       window.speechSynthesis.speak(primer);
     }
 
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) {
-      console.error("[VoiceAssistant] Anthropic API key is missing from .env");
+      console.error("[VoiceAssistant] AI service is not configured.");
       setMessages((prev) => [...prev, {
         id: Date.now() + '-err',
         role: 'assistant',
@@ -250,20 +250,19 @@ export default function VoiceAssistant() {
     }
 
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
 
       const sys = isBn
         ? 'You are a helpful farming assistant. Respond ONLY in Bangla. Be very brief.'
         : 'You are a helpful farming assistant. Respond ONLY in English. Be very brief.';
 
-      console.log("[VoiceAssistant] Calling Claude model...");
+      console.log("[VoiceAssistant] Calling AI model...");
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 512,
         messages: [{ role: 'user', content: `${sys}\n\nUser: ${userText}` }],
       });
 
-      console.log("[VoiceAssistant] Received response from Claude.");
+      console.log("[VoiceAssistant] Received AI response.");
       const aiText = (response.content[0].type === 'text' ? response.content[0].text : '').trim() || '...';
       
       if (sessionId) {

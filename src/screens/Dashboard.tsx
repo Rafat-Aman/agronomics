@@ -35,7 +35,7 @@ import {
   limit 
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -303,7 +303,7 @@ function DailyGuide() {
 
   const fetchTip = async (idx: number) => {
     setLoading(true);
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     const topic = FARMING_TOPICS[idx];
 
     if (!apiKey) {
@@ -319,7 +319,7 @@ function DailyGuide() {
     }
 
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const lang = language === 'bn' ? 'Bengali' : 'English';
       const prompt = `You are a senior Bangladeshi agronomist with 20 years of field experience.
 Today's topic: "${topic}"
@@ -344,7 +344,6 @@ Return ONLY valid JSON (no markdown, no code block):
 }`;
 
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 1024,
         messages: [{ role: 'user', content: prompt }],
       });

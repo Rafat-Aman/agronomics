@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../AppContext';
 import { useAuth } from '../AuthContext';
 import Layout from '../components/Layout';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import { TrendingUp, ShieldCheck, CloudLightning, Leaf, Loader2, AlertCircle, MapPin, Thermometer, Droplets, History, Plus, ChevronDown, Trash2 } from 'lucide-react';
 
 import { cn } from '../lib/utils';
@@ -157,12 +157,12 @@ export default function CropRecommendation() {
   const getRecommendation = async () => {
     if (!uid) { setError('Please log in first.'); return; }
     if (!n || !p || !k) { setError('Please enter NPK values.'); return; }
-    const apiKey = CLAUDE_PROXY;
-    if (!apiKey) { setError('Anthropic API key missing.'); return; }
+    const apiKey = AI_PROXY;
+    if (!apiKey) { setError('AI service is not configured.'); return; }
 
     setLoading(true); setError(null); setPrediction(null);
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
 
       // Derive current date and Bangladesh agricultural season
       const now = new Date();
@@ -221,7 +221,6 @@ Return ONLY valid JSON (no markdown):
 }`;
 
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 2048,
         messages: [{ role: 'user', content: prompt }],
       });

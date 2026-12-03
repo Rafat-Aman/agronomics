@@ -8,7 +8,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import Layout from '../components/Layout';
 import { useApp } from '../AppContext';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import { cn } from '../lib/utils';
 
 // Season badge colors
@@ -51,12 +51,12 @@ export default function GuideDetail() {
 
   // ── Refresh: generate a fresh guide on the SAME topic ──────────────────────
   const handleRefresh = async () => {
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) return;
     setRefreshing(true);
     setQaAnswer(null);
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const lang = language === 'bn' ? 'Bengali' : 'English';
       const prompt = `You are a senior Bangladeshi agronomist.
 Generate a COMPLETELY DIFFERENT and unique farming guide about: "${tip.title}" in ${lang}.
@@ -80,7 +80,6 @@ Return ONLY valid JSON:
   "relatedQuestion": "A different realistic farmer question"
 }`;
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 1024,
         messages: [{ role: 'user', content: prompt }],
       });
@@ -99,21 +98,20 @@ Return ONLY valid JSON:
   const handleAsk = async (q?: string) => {
     const query = q ?? qaQuestion.trim();
     if (!query) return;
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) { setQaError('API key missing'); return; }
     setQaLoading(true);
     setQaError(null);
     setQaAnswer(null);
     if (q) setQaQuestion(q);
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const lang = language === 'bn' ? 'Bengali' : 'English';
       const prompt = `You are a senior Bangladeshi agronomist. Context: "${tip.title}".
 Answer this farmer's question in ${lang} in under 120 words. Be specific, practical, and mention exact quantities or timings.
 Question: ${query}
 Answer:`;
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 512,
         messages: [{ role: 'user', content: prompt }],
       });

@@ -16,7 +16,7 @@ import {
   type LatLng, type MapBounds,
 } from '../lib/fieldUtils';
 import { saveFieldWithPolygon, updateField, deleteField, getUserFields } from '../lib/db';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import type { Field } from '../types';
 
 type Mode = 'list' | 'add-choose' | 'polygon-walk' | 'polygon-review' | 'simple' | 'detail';
@@ -100,19 +100,18 @@ function FieldDetailPanel({
 
   const fetchRoadmap = async () => {
     if (!selected.active_crop) return;
-    const apiKey = CLAUDE_PROXY;
+    const apiKey = AI_PROXY;
     if (!apiKey) { setRoadmapError('API key missing'); return; }
     setRoadmapLoading(true);
     setRoadmapError(null);
     setShowRoadmap(true);
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const prompt = `Generate a concise cultivation roadmap for "${selected.active_crop}" in Bangladesh.
 Return ONLY valid JSON (no markdown):
 {"phases": [{"phaseName": "Phase name", "duration": "e.g. Days 1-15", "tasks": ["Task 1", "Task 2"], "tips": "One expert tip"}]}
 Provide exactly 5 chronological phases. Keep tasks brief.`;
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 1024,
         messages: [{ role: 'user', content: prompt }],
       });

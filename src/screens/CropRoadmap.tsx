@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import { Loader2, AlertCircle, Clock, CheckCircle2, Leaf, Package, AlertTriangle, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../AuthContext';
@@ -76,7 +76,7 @@ export default function CropRoadmap() {
         return;
       }
 
-      const apiKey = CLAUDE_PROXY;
+      const apiKey = AI_PROXY;
       if (!apiKey) {
         setError('API Key is missing.');
         setLoading(false);
@@ -84,7 +84,7 @@ export default function CropRoadmap() {
       }
 
       try {
-        const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+        const client = new AIClient();
         const prompt = `Act as an expert agronomist in Bangladesh. Provide a highly realistic and detailed, step-by-step cultivation roadmap from start to harvest for: "${cropName}".
         Return the response in STRICT JSON format matching this exact structure:
         {
@@ -103,7 +103,6 @@ export default function CropRoadmap() {
         Do not include markdown formatting, just the JSON string. Ensure there are at least 4 to 5 distinct chronological phases. Make the tasks, resources, and risks highly specific to the crop and realistic for a farmer.`;
 
         const response = await client.messages.create({
-          model: 'claude-sonnet-4-6',
           max_tokens: 2048,
           messages: [{ role: 'user', content: prompt }],
         });

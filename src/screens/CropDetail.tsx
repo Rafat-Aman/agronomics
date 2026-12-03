@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import Layout from '../components/Layout';
-import Anthropic, { CLAUDE_PROXY } from '../lib/claude';
+import AIClient, { AI_PROXY } from '../lib/ai';
 import {
   Sprout, Trash2, Loader2, CalendarDays, MapPin, Sparkles,
   ChevronDown, CheckCircle2, XCircle, Bot, Pencil, Save,
@@ -155,8 +155,8 @@ export default function CropDetail() {
 
   const handleGetAdvice = async () => {
     if (!crop || !cropId) return;
-    const apiKey = CLAUDE_PROXY;
-    if (!apiKey) { setAiError('Anthropic API key নেই।'); return; }
+    const apiKey = AI_PROXY;
+    if (!apiKey) { setAiError('AI সেবা চালু নেই।'); return; }
     setAiLoading(true); setAiError(null);
     const now = new Date();
     const dateStr = now.toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -182,9 +182,8 @@ ${userNote.trim() ? `\nকৃষক আজ জানাচ্ছেন: "${userN
 
 সম্পূর্ণ উত্তর বাংলায় লিখুন। বুলেট পয়েন্ট ব্যবহার করুন।`;
     try {
-      const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+      const client = new AIClient();
       const response = await client.messages.create({
-        model: 'claude-sonnet-4-6',
         max_tokens: 2048,
         messages: [{ role: 'user', content: prompt }],
       });
